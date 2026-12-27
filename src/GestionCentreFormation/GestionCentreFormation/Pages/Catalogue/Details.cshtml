@@ -1,0 +1,73 @@
+@page "{id:int}"
+@model GestionCentreFormation.Pages.Catalogue.DetailsModel
+@{
+    ViewData["Title"] = Model.Formation.Intitule;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="./Index">Catalogue</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Formation.Code</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <span class="badge text-bg-secondary mb-2">@Model.Formation.Code</span>
+                <h1 class="h3">@Model.Formation.Intitule</h1>
+                <p class="mt-3 mb-0" style="white-space: pre-line">@Model.Formation.Description</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <ul class="list-unstyled mb-4">
+                    <li class="mb-2"><i class="bi bi-clock me-2 text-primary"></i>Durée : <strong>@Model.Formation.DureeHeures heures</strong></li>
+                    <li><i class="bi bi-cash-coin me-2 text-primary"></i>Tarif : <strong>@Model.Formation.Tarif.ToString("N2") MAD</strong></li>
+                </ul>
+
+                @if (User.IsInRole(Roles.Candidat) || User.Identity?.IsAuthenticated != true)
+                {
+                    @* Le bouton sera activé au Sprint 2 avec la page de demande (US12) *@
+                    <button type="button" class="btn btn-primary w-100" disabled>
+                        <i class="bi bi-send me-1"></i>Demander une inscription
+                    </button>
+                    <div class="form-text text-center">Disponible au prochain sprint.</div>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-body p-4">
+                <h2 class="h6">Prochaines sessions</h2>
+                @if (!Model.ProchainesSessions.Any())
+                {
+                    <p class="text-muted small mb-0">Aucune session planifiée pour le moment. Vous pouvez déjà envoyer une demande.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled small mb-0">
+                        @foreach (var session in Model.ProchainesSessions)
+                        {
+                            <li class="d-flex justify-content-between border-bottom py-2">
+                                <span>@session.DateDebut.ToString("dd/MM/yyyy") → @session.DateFin.ToString("dd/MM/yyyy")</span>
+                                @if (session.EstComplete)
+                                {
+                                    <span class="badge text-bg-danger">Complète</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-success">@session.PlacesRestantes place(s)</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
