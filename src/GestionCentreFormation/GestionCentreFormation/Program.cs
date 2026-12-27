@@ -1,5 +1,7 @@
 using System.Globalization;
 using GestionCentreFormation.Data;
+using GestionCentreFormation.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,7 +13,44 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-builder.Services.AddRazorPages();
+// Authentification avec ASP.NET Core Identity (mots de passe hachés, rôles)
+builder.Services.AddIdentity<Utilisateur, IdentityRole>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;
+        options.SignIn.RequireConfirmedAccount = false;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
+    })
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Compte/Connexion";
+    options.LogoutPath = "/Compte/Deconnexion";
+    options.AccessDeniedPath = "/Compte/AccesRefuse";
+    options.Cookie.HttpOnly = true;
+    options.ExpireTimeSpan = TimeSpan.FromHours(2);
+    options.SlidingExpiration = true;
+});
+
+// Une politique d'autorisation par rôle
+builder.Services.AddAuthorization(options =>
+{
+    foreach (var role in Roles.Tous)
+    {
+        options.AddPolicy(role, policy => policy.RequireRole(role));
+    }
+});
+
+// Chaque dossier de pages est réservé à un rôle
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeFolder("/Responsable", Roles.Responsable);
+    options.Conventions.AuthorizeFolder("/Candidat", Roles.Candidat);
+    options.Conventions.AuthorizeFolder("/Formateur", Roles.Formateur);
+});
 
 var app = builder.Build();
 
@@ -30,11 +69,10 @@ var localizationOptions = new RequestLocalizationOptions
 };
 localizationOptions.RequestCultureProviders.Clear();
 
-// Applique les migrations au démarrage (crée la base si elle n'existe pas)
+// Création de la base, des rôles et des données de démonstration
 using (var scope = app.Services.CreateScope())
 {
-    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await context.Database.MigrateAsync();
+    await DonneesInitiales.InitialiserAsync(scope.ServiceProvider);
 }
 
 if (!app.Environment.IsDevelopment())
@@ -48,6 +86,7 @@ app.UseRequestLocalization(localizationOptions);
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
