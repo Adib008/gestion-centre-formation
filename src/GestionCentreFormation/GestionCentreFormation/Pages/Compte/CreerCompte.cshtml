@@ -1,0 +1,62 @@
+@page
+@model GestionCentreFormation.Pages.Compte.CreerCompteModel
+@{
+    ViewData["Title"] = "Créer un compte";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-1">Créer un compte candidat</h1>
+                <p class="text-muted mb-4">Votre compte vous permet de demander une inscription et de suivre vos demandes.</p>
+
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="Input.Nom" class="form-label"></label>
+                            <input asp-for="Input.Nom" class="form-control" autocomplete="family-name" />
+                            <span asp-validation-for="Input.Nom" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="Input.Prenom" class="form-label"></label>
+                            <input asp-for="Input.Prenom" class="form-control" autocomplete="given-name" />
+                            <span asp-validation-for="Input.Prenom" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label"></label>
+                        <input asp-for="Input.Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.MotDePasse" class="form-label"></label>
+                        <input asp-for="Input.MotDePasse" class="form-control" autocomplete="new-password" />
+                        <div class="form-text">8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.</div>
+                        <span asp-validation-for="Input.MotDePasse" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Input.ConfirmationMotDePasse" class="form-label"></label>
+                        <input asp-for="Input.ConfirmationMotDePasse" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Input.ConfirmationMotDePasse" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Créer mon compte</button>
+                </form>
+
+                <p class="text-center mt-3 mb-0">
+                    Déjà inscrit ? <a asp-page="/Compte/Connexion">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
