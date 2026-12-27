@@ -1,8 +1,39 @@
 ﻿@page
 @model PrivacyModel
 @{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Protection des données personnelles";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <h1 class="h3 mb-4">@ViewData["Title"]</h1>
+
+        <p>
+            Le centre de formation traite vos données personnelles conformément à la loi marocaine
+            n° 09-08 relative à la protection des personnes physiques à l'égard du traitement
+            des données à caractère personnel.
+        </p>
+
+        <h2 class="h5 mt-4">Données collectées</h2>
+        <p>Nom, prénom, adresse électronique et formations demandées.</p>
+
+        <h2 class="h5 mt-4">Utilisation</h2>
+        <p>Ces données servent uniquement à traiter vos demandes d'inscription et à organiser les sessions de formation.</p>
+
+        <h2 class="h5 mt-4">Qui peut les consulter ?</h2>
+        <ul>
+            <li>Vous-même, depuis votre espace candidat ;</li>
+            <li>le responsable du centre, pour traiter les demandes ;</li>
+            <li>le formateur, seulement pour les participants de ses sessions.</li>
+        </ul>
+
+        <h2 class="h5 mt-4">Sécurité</h2>
+        <p>
+            Les mots de passe sont chiffrés (hachés) et ne sont jamais visibles.
+            L'accès à chaque page est contrôlé selon le rôle de l'utilisateur, et les échanges se font en HTTPS.
+        </p>
+
+        <h2 class="h5 mt-4">Vos droits</h2>
+        <p>Vous pouvez demander l'accès, la correction ou la suppression de vos données en contactant le responsable du centre.</p>
+    </div>
+</div>
