@@ -1,0 +1,35 @@
+@inject SignInManager<Utilisateur> SignInManager
+@inject UserManager<Utilisateur> UserManager
+
+<ul class="navbar-nav align-items-lg-center">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        var utilisateur = await UserManager.GetUserAsync(User);
+        var roles = utilisateur != null ? await UserManager.GetRolesAsync(utilisateur) : new List<string>();
+
+        <li class="nav-item">
+            <span class="navbar-text me-3">
+                <i class="bi bi-person-circle me-1"></i>@utilisateur?.NomComplet
+                <span class="badge text-bg-light ms-1">@string.Join(", ", roles)</span>
+            </span>
+        </li>
+        <li class="nav-item">
+            <form method="post" asp-page="/Compte/Deconnexion" class="d-inline">
+                <button type="submit" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                </button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-page="/Compte/CreerCompte">Créer un compte</a>
+        </li>
+        <li class="nav-item">
+            <a class="btn btn-light btn-sm ms-lg-2" asp-page="/Compte/Connexion">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Connexion
+            </a>
+        </li>
+    }
+</ul>
