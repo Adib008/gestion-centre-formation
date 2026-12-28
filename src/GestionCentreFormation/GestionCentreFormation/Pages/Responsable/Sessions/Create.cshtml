@@ -1,0 +1,33 @@
+@page
+@model GestionCentreFormation.Pages.Responsable.Sessions.CreateModel
+@{
+    ViewData["Title"] = "Planifier une session";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="/Responsable/Index">Espace responsable</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Nouvelle session</li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">Planifier une session</h1>
+        <p class="text-muted small mb-4">
+            La session commence dans le futur et un formateur ne peut pas animer deux sessions aux mêmes dates.
+        </p>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <partial name="_FormulaireSession" for="Session" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Créer la session</button>
+                <a asp-page="/Responsable/Index" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

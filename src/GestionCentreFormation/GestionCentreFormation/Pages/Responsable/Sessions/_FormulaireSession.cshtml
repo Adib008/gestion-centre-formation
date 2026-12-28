@@ -1,0 +1,37 @@
+@* Champs communs aux pages Create et Edit d'une session *@
+@model Session
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="FormationId" class="form-label"></label>
+        <select asp-for="FormationId" asp-items="ViewBag.Formations" class="form-select">
+            <option value="0">-- Choisir une formation --</option>
+        </select>
+        <span asp-validation-for="FormationId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="FormateurId" class="form-label"></label>
+        <select asp-for="FormateurId" asp-items="ViewBag.Formateurs" class="form-select">
+            <option value="">-- Choisir un formateur --</option>
+        </select>
+        <span asp-validation-for="FormateurId" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="DateDebut" class="form-label"></label>
+        <input asp-for="DateDebut" class="form-control" type="date" />
+        <span asp-validation-for="DateDebut" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DateFin" class="form-label"></label>
+        <input asp-for="DateFin" class="form-control" type="date" />
+        <span asp-validation-for="DateFin" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="NombreMaxParticipants" class="form-label"></label>
+        <input asp-for="NombreMaxParticipants" class="form-control" type="number" min="1" max="500" />
+        <span asp-validation-for="NombreMaxParticipants" class="text-danger small"></span>
+    </div>
+</div>
