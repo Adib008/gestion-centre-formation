@@ -1,0 +1,51 @@
+@page
+@model GestionCentreFormation.Pages.Formateur.Sessions.IndexModel
+@{
+    ViewData["Title"] = "Mes sessions";
+}
+
+<h1 class="h3 mb-3">Mes sessions</h1>
+
+@if (!Model.Sessions.Any())
+{
+    <div class="alert alert-info">Aucune session ne vous est affectée pour le moment.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var session in Model.Sessions)
+        {
+            var terminee = session.DateFin.Date < DateTime.Today;
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm h-100 @(terminee ? "opacity-75" : "")">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge text-bg-secondary">@session.Formation?.Code</span>
+                            @if (terminee)
+                            {
+                                <span class="badge text-bg-light">Terminée</span>
+                            }
+                            else if (session.EstCommencee)
+                            {
+                                <span class="badge text-bg-primary">En cours</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-success">À venir</span>
+                            }
+                        </div>
+                        <h2 class="h6">@session.Formation?.Intitule</h2>
+                        <p class="text-muted small mb-3">
+                            <i class="bi bi-calendar-event me-1"></i>
+                            Du @session.DateDebut.ToString("dd/MM/yyyy") au @session.DateFin.ToString("dd/MM/yyyy")
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small"><i class="bi bi-people me-1"></i>@session.Inscriptions.Count / @session.NombreMaxParticipants participants</span>
+                            <a asp-page="Participants" asp-route-id="@session.Id" class="btn btn-sm btn-outline-primary">Voir le groupe</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
