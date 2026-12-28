@@ -1,0 +1,59 @@
+@page "{id:int}"
+@model GestionCentreFormation.Pages.Responsable.Demandes.ValiderModel
+@{
+    ViewData["Title"] = "Valider une demande";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="./Index">Demandes</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Valider</li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-3">Valider la demande</h1>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Candidat</dt>
+            <dd class="col-sm-9">@Model.Demande.Prenom @Model.Demande.Nom (@Model.Demande.Email)</dd>
+            <dt class="col-sm-3">Formation</dt>
+            <dd class="col-sm-9">@Model.Demande.Formation?.Intitule</dd>
+            <dt class="col-sm-3">Envoyée le</dt>
+            <dd class="col-sm-9">@Model.Demande.DateDemande.ToString("dd/MM/yyyy")</dd>
+        </dl>
+    </div>
+</div>
+
+@if (!Model.SessionsDisponibles.Any())
+{
+    <div class="alert alert-warning">
+        Aucune session disponible pour cette formation (pas de session à venir ou toutes complètes).
+        <a asp-page="/Responsable/Sessions/Create" asp-route-formationId="@Model.Demande.FormationId" class="alert-link">Planifier une session</a>
+        ou <a asp-page="Refuser" asp-route-id="@Model.Demande.Id" class="alert-link">refuser la demande</a>.
+    </div>
+}
+else
+{
+    <form method="post">
+        <h2 class="h5 mb-3">Choisir la session</h2>
+        <span asp-validation-for="SessionId" class="text-danger d-block mb-2"></span>
+        <div class="list-group mb-3">
+            @foreach (var session in Model.SessionsDisponibles)
+            {
+                <label class="list-group-item d-flex align-items-center gap-3">
+                    <input class="form-check-input" type="radio" name="SessionId" value="@session.Id" checked="@(Model.SessionId == session.Id)" required />
+                    <span class="flex-grow-1">
+                        Du <strong>@session.DateDebut.ToString("dd/MM/yyyy")</strong> au <strong>@session.DateFin.ToString("dd/MM/yyyy")</strong>
+                        <span class="text-muted">— @session.Formateur?.NomComplet</span>
+                    </span>
+                    <span class="badge text-bg-success">@session.PlacesRestantes place(s)</span>
+                </label>
+            }
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Inscrire le candidat</button>
+            <a asp-page="./Index" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+    </form>
+}
