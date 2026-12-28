@@ -34,6 +34,13 @@
                             </li>
                         }
 
+                        @if (User.IsInRole(Roles.Formateur))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Formateur/Sessions/Index"><i class="bi bi-easel me-1"></i>Mes sessions</a>
+                            </li>
+                        }
+
                         @if (User.IsInRole(Roles.Responsable))
                         {
                             <li class="nav-item">
