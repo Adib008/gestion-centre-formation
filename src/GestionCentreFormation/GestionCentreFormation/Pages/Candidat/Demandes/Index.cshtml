@@ -1,0 +1,68 @@
+@page
+@model GestionCentreFormation.Pages.Candidat.Demandes.IndexModel
+@{
+    ViewData["Title"] = "Mes demandes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Mes demandes d'inscription</h1>
+    <a asp-page="Create" class="btn btn-primary"><i class="bi bi-send me-1"></i>Nouvelle demande</a>
+</div>
+
+@if (!Model.Demandes.Any())
+{
+    <div class="alert alert-info">
+        Vous n'avez pas encore envoyé de demande.
+        <a asp-page="/Catalogue/Index" class="alert-link">Consultez le catalogue</a> pour choisir une formation.
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var demande in Model.Demandes)
+        {
+            var session = demande.Inscription?.Session;
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h2 class="h6 mb-0">@demande.Formation?.Intitule</h2>
+                            @switch (demande.Statut)
+                            {
+                                case StatutDemande.EnAttente:
+                                    <span class="badge text-bg-warning"><i class="bi bi-hourglass-split me-1"></i>En attente</span>
+                                    break;
+                                case StatutDemande.Validee:
+                                    <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>Validée</span>
+                                    break;
+                                case StatutDemande.Refusee:
+                                    <span class="badge text-bg-danger"><i class="bi bi-x-circle me-1"></i>Refusée</span>
+                                    break;
+                            }
+                        </div>
+                        <p class="text-muted small mb-2">Envoyée le @demande.DateDemande.ToString("dd/MM/yyyy à HH:mm")</p>
+
+                        @if (demande.Statut == StatutDemande.Validee && session != null)
+                        {
+                            <div class="alert alert-success small mb-0">
+                                <strong>Vous êtes inscrit(e).</strong><br />
+                                Session du @session.DateDebut.ToString("dd/MM/yyyy") au @session.DateFin.ToString("dd/MM/yyyy")<br />
+                                Formateur : @session.Formateur?.NomComplet
+                            </div>
+                        }
+                        else if (demande.Statut == StatutDemande.Refusee)
+                        {
+                            <div class="alert alert-danger small mb-0">
+                                <strong>Motif du refus :</strong> @demande.MotifRefus
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="small mb-0">Le responsable du centre va étudier votre demande.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

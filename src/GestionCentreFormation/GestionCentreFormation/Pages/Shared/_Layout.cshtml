@@ -27,6 +27,13 @@
                             <a class="nav-link" asp-page="/Catalogue/Index"><i class="bi bi-journal-bookmark me-1"></i>Catalogue</a>
                         </li>
 
+                        @if (User.IsInRole(Roles.Candidat))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Candidat/Demandes/Index"><i class="bi bi-list-check me-1"></i>Mes demandes</a>
+                            </li>
+                        }
+
                         @if (User.IsInRole(Roles.Responsable))
                         {
                             <li class="nav-item">
