@@ -1,4 +1,4 @@
-using GestionCentreFormation.Models;
+﻿using GestionCentreFormation.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +15,7 @@ namespace GestionCentreFormation.Data
         public DbSet<Session> Sessions => Set<Session>();
         public DbSet<DemandeInscription> DemandesInscription => Set<DemandeInscription>();
         public DbSet<Inscription> Inscriptions => Set<Inscription>();
+        public DbSet<EvenementAudit> EvenementsAudit => Set<EvenementAudit>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -71,6 +72,13 @@ namespace GestionCentreFormation.Data
                       .HasMaxLength(20);
 
                 entity.HasIndex(d => new { d.CandidatId, d.FormationId, d.Statut });
+            });
+
+            // Journal d'audit : index sur la date pour afficher les derniers événements rapidement
+            builder.Entity<EvenementAudit>(entity =>
+            {
+                entity.ToTable("JournalAudit");
+                entity.HasIndex(e => e.DateHeure);
             });
 
             builder.Entity<Inscription>(entity =>

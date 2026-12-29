@@ -1,0 +1,103 @@
+@page
+@model GestionCentreFormation.Pages.Responsable.Journal.IndexModel
+@{
+    ViewData["Title"] = "Journal d'audit";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0"><i class="bi bi-shield-lock me-2"></i>Journal d'audit</h1>
+    <span class="text-muted small">@IndexModel.Limite derniers événements au maximum</span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-6">
+        <div class="card border-0 shadow-sm h-100 @(Model.EchecsConnexion24h > 0 ? "border-start border-warning border-4" : "")">
+            <div class="card-body">
+                <div class="text-muted small">Échecs de connexion (24 h)</div>
+                <div class="fs-3 fw-semibold">@Model.EchecsConnexion24h</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <div class="card border-0 shadow-sm h-100 @(Model.ComptesBloques24h > 0 ? "border-start border-danger border-4" : "")">
+            <div class="card-body">
+                <div class="text-muted small">Comptes bloqués (24 h)</div>
+                <div class="fs-3 fw-semibold">@Model.ComptesBloques24h</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="card border-0 shadow-sm mb-3">
+    <div class="card-body d-flex flex-wrap gap-3 align-items-end">
+        <div>
+            <label for="Categorie" class="form-label small mb-1">Catégorie</label>
+            <select id="Categorie" name="Categorie" class="form-select">
+                <option value="">Toutes</option>
+                @foreach (var categorie in Model.Categories)
+                {
+                    if (categorie == Model.Categorie)
+                    {
+                        <option value="@categorie" selected>@categorie</option>
+                    }
+                    else
+                    {
+                        <option value="@categorie">@categorie</option>
+                    }
+                }
+            </select>
+        </div>
+        <div>
+            <label asp-for="Recherche" class="form-label small mb-1">Utilisateur ou détail</label>
+            <input asp-for="Recherche" class="form-control" placeholder="ex : candidat@centre.ma" />
+        </div>
+        <div class="form-check mb-2">
+            <input asp-for="AlertesSeulement" class="form-check-input" />
+            <label asp-for="AlertesSeulement" class="form-check-label">Alertes seulement</label>
+        </div>
+        <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+    </div>
+</form>
+
+@if (!Model.Evenements.Any())
+{
+    <div class="alert alert-info">Aucun événement ne correspond à ce filtre.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Utilisateur</th>
+                        <th>Catégorie</th>
+                        <th>Action</th>
+                        <th>Détails</th>
+                        <th>Adresse IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var evenement in Model.Evenements)
+                    {
+                        <tr class="@(evenement.Alerte ? "table-warning" : "")">
+                            <td class="text-nowrap">@evenement.DateHeure.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                            <td>@evenement.Utilisateur</td>
+                            <td><span class="badge text-bg-secondary">@evenement.Categorie</span></td>
+                            <td>
+                                @if (evenement.Alerte)
+                                {
+                                    <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                                }
+                                @evenement.Action
+                            </td>
+                            <td class="small">@evenement.Details</td>
+                            <td class="small text-muted">@evenement.AdresseIp</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,5 +1,6 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using GestionCentreFormation.Models;
+using GestionCentreFormation.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -10,11 +11,13 @@ namespace GestionCentreFormation.Pages.Compte
     {
         private readonly SignInManager<Utilisateur> _signInManager;
         private readonly UserManager<Utilisateur> _userManager;
+        private readonly JournalAudit _journal;
 
-        public ConnexionModel(SignInManager<Utilisateur> signInManager, UserManager<Utilisateur> userManager)
+        public ConnexionModel(SignInManager<Utilisateur> signInManager, UserManager<Utilisateur> userManager, JournalAudit journal)
         {
             _signInManager = signInManager;
             _userManager = userManager;
+            _journal = journal;
         }
 
         [BindProperty]
@@ -54,18 +57,26 @@ namespace GestionCentreFormation.Pages.Compte
             var resultat = await _signInManager.PasswordSignInAsync(
                 Input.Email, Input.MotDePasse, Input.SeSouvenir, lockoutOnFailure: true);
 
+            // Journal d'audit : on garde l'email tenté, jamais le mot de passe
             if (resultat.IsLockedOut)
             {
+                await _journal.EnregistrerAsync("Connexion", "Compte bloqué", Input.Email,
+                    "Trop d'échecs : compte bloqué 10 minutes", alerte: true);
                 ModelState.AddModelError(string.Empty, "Compte bloqué temporairement après plusieurs échecs. Réessayez dans 10 minutes.");
                 return Page();
             }
 
             if (!resultat.Succeeded)
             {
+                await _journal.EnregistrerAsync("Connexion", "Échec", Input.Email,
+                    "Email ou mot de passe incorrect", alerte: true);
+
                 // Message volontairement général : on ne révèle pas si l'email existe
                 ModelState.AddModelError(string.Empty, "Adresse électronique ou mot de passe incorrect.");
                 return Page();
             }
+
+            await _journal.EnregistrerAsync("Connexion", "Réussie", Input.Email);
 
             if (!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
             {
