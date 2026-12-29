@@ -1,0 +1,197 @@
+@page
+@using System.Text.Json
+@model GestionCentreFormation.Pages.Responsable.Statistiques.IndexModel
+@{
+    ViewData["Title"] = "Statistiques";
+}
+
+<style>
+    .zone-graphique { position: relative; height: 260px; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0"><i class="bi bi-bar-chart-line me-2"></i>Tableau de bord</h1>
+    <span class="text-muted small">Données au @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+</div>
+
+@* Indicateurs clés *@
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Demandes reçues</div>
+                <div class="fs-3 fw-semibold">@Model.TotalDemandes</div>
+                <div class="small text-warning">@Model.DemandesEnAttente en attente</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Taux d'acceptation</div>
+                <div class="fs-3 fw-semibold">@(Model.TauxAcceptation.HasValue ? Model.TauxAcceptation.Value.ToString("0") + " %" : "—")</div>
+                <div class="small text-muted">sur les demandes traitées</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Délai moyen de traitement</div>
+                <div class="fs-3 fw-semibold">@Model.DelaiAffiche</div>
+                <div class="small text-muted">entre la demande et la réponse</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Remplissage moyen</div>
+                <div class="fs-3 fw-semibold">@(Model.TauxRemplissageMoyen.HasValue ? Model.TauxRemplissageMoyen.Value.ToString("0") + " %" : "—")</div>
+                <div class="small text-muted">des sessions à venir</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.TotalDemandes == 0)
+{
+    <div class="alert alert-info">Aucune demande pour le moment : les graphiques apparaîtront avec les premières demandes.</div>
+}
+else
+{
+    if (Model.FormationPlusDemandee != null)
+    {
+        <div class="alert alert-light border mb-4">
+            <i class="bi bi-lightbulb me-1 text-primary"></i>
+            La formation la plus demandée est <strong>@Model.FormationPlusDemandee</strong>.
+            @if (Model.DemandesEnAttente > 0)
+            {
+                <span>@Model.DemandesEnAttente demande(s) attendent une réponse : <a asp-page="/Responsable/Demandes/Index">les traiter</a>.</span>
+            }
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6">Demandes par état</h2>
+                    <div class="zone-graphique"><canvas id="graphiqueEtats"></canvas></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6">Demandes par formation</h2>
+                    <div class="zone-graphique"><canvas id="graphiqueFormations"></canvas></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6">Remplissage des sessions à venir</h2>
+                    @if (Model.SessionsLibelles.Any())
+                    {
+                        <div class="zone-graphique"><canvas id="graphiqueRemplissage"></canvas></div>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">Aucune session à venir.</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6">Demandes sur les 6 derniers mois</h2>
+                    <div class="zone-graphique"><canvas id="graphiqueMois"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @if (Model.TotalDemandes > 0)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            // Couleurs : en attente (orange), validée (vert), refusée (rouge)
+            // Hauteur fixe des graphiques (la zone CSS fait 260 px)
+            Chart.defaults.maintainAspectRatio = false;
+
+            const couleurs = { attente: '#f0ad4e', validee: '#198754', refusee: '#dc3545', principale: '#1e3a5f' };
+
+            new Chart(document.getElementById('graphiqueEtats'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['En attente', 'Validée', 'Refusée'],
+                    datasets: [{
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.RepartitionEtats)),
+                        backgroundColor: [couleurs.attente, couleurs.validee, couleurs.refusee]
+                    }]
+                },
+                options: { plugins: { legend: { position: 'bottom' } } }
+            });
+
+            new Chart(document.getElementById('graphiqueFormations'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.FormationsLibelles)),
+                    datasets: [
+                        { label: 'En attente', data: @Html.Raw(JsonSerializer.Serialize(Model.FormationsEnAttente)), backgroundColor: couleurs.attente },
+                        { label: 'Validée', data: @Html.Raw(JsonSerializer.Serialize(Model.FormationsValidees)), backgroundColor: couleurs.validee },
+                        { label: 'Refusée', data: @Html.Raw(JsonSerializer.Serialize(Model.FormationsRefusees)), backgroundColor: couleurs.refusee }
+                    ]
+                },
+                options: {
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+
+            const remplissage = document.getElementById('graphiqueRemplissage');
+            if (remplissage) {
+                new Chart(remplissage, {
+                    type: 'bar',
+                    data: {
+                        labels: @Html.Raw(JsonSerializer.Serialize(Model.SessionsLibelles)),
+                        datasets: [{
+                            label: 'Remplissage (%)',
+                            data: @Html.Raw(JsonSerializer.Serialize(Model.SessionsRemplissage)),
+                            backgroundColor: couleurs.principale
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        plugins: { legend: { display: false } },
+                        scales: { x: { min: 0, max: 100, ticks: { callback: v => v + ' %' } } }
+                    }
+                });
+            }
+
+            new Chart(document.getElementById('graphiqueMois'), {
+                type: 'line',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.MoisLibelles)),
+                    datasets: [{
+                        label: 'Demandes',
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.MoisDemandes)),
+                        borderColor: couleurs.principale,
+                        backgroundColor: 'rgba(30, 58, 95, 0.15)',
+                        fill: true,
+                        tension: 0
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        </script>
+    }
+}
