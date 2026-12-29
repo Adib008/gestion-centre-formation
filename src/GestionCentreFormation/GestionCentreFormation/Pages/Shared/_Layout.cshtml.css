@@ -46,3 +46,21 @@ button.accept-policy {
   white-space: nowrap;
   line-height: 60px;
 }
+
+/* Barre de navigation : liens blancs et sur une seule ligne
+   (la règle « a » ci-dessus les colorait en bleu) */
+.app-navbar .nav-link {
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus,
+.app-navbar .nav-link.show {
+  color: #fff;
+}
+
+/* Les liens des menus déroulants restent sombres sur fond blanc */
+.app-navbar .dropdown-item {
+  color: #212529;
+}
