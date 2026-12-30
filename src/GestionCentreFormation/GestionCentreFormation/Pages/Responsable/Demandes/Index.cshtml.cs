@@ -1,5 +1,6 @@
 using GestionCentreFormation.Data;
 using GestionCentreFormation.Models;
+using GestionCentreFormation.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -44,6 +45,42 @@ namespace GestionCentreFormation.Pages.Responsable.Demandes
                 new { Valeur = StatutDemande.Refusee, Libelle = "Refusée" }
             }, "Valeur", "Libelle", Statut);
 
+            Demandes = await ChargerDemandesAsync();
+        }
+
+        // Export CSV des demandes, avec les mêmes filtres que l'écran
+        public async Task<IActionResult> OnGetExportAsync()
+        {
+            var demandes = await ChargerDemandesAsync();
+
+            var contenu = ExportCsv.Generer(
+                new[] { "Nom", "Prénom", "Adresse électronique", "Formation", "Date de la demande", "État", "Session", "Motif du refus", "Date de traitement" },
+                demandes.Select(d => new string?[]
+                {
+                    d.Nom,
+                    d.Prenom,
+                    d.Email,
+                    d.Formation?.Intitule,
+                    d.DateDemande.ToString("dd/MM/yyyy HH:mm"),
+                    d.Statut switch
+                    {
+                        StatutDemande.EnAttente => "En attente",
+                        StatutDemande.Validee => "Validée",
+                        _ => "Refusée"
+                    },
+                    d.Inscription?.Session == null
+                        ? null
+                        : $"{d.Inscription.Session.DateDebut:dd/MM/yyyy} - {d.Inscription.Session.DateFin:dd/MM/yyyy}",
+                    d.MotifRefus,
+                    d.DateTraitement?.ToString("dd/MM/yyyy HH:mm")
+                }));
+
+            return File(contenu, "text/csv", ExportCsv.NomFichier("demandes"));
+        }
+
+        // Requête commune à l'écran et à l'export
+        private async Task<List<DemandeInscription>> ChargerDemandesAsync()
+        {
             var requete = _context.DemandesInscription
                 .Include(d => d.Formation)
                 .Include(d => d.Inscription)
@@ -62,7 +99,7 @@ namespace GestionCentreFormation.Pages.Responsable.Demandes
             }
 
             // Les plus anciennes en premier : premier arrivé, premier traité
-            Demandes = await requete.OrderBy(d => d.DateDemande).ToListAsync();
+            return await requete.OrderBy(d => d.DateDemande).ToListAsync();
         }
     }
 }
