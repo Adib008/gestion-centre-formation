@@ -1,0 +1,44 @@
+@page
+@model GestionCentreFormation.Pages.Responsable.IndexModel
+@{
+    ViewData["Title"] = "Espace responsable";
+}
+
+<h1 class="h3 mb-4">Espace responsable</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card carte-stat border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Formations</div>
+                <div class="valeur">@Model.NombreFormations</div>
+                <a asp-page="/Responsable/Formations/Index" class="small">Gérer le catalogue</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card carte-stat border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Formateurs</div>
+                <div class="valeur">@Model.NombreFormateurs</div>
+                <a asp-page="/Responsable/Formateurs/Index" class="small">Gérer les formateurs</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card carte-stat border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Sessions à venir</div>
+                <div class="valeur">@Model.NombreSessionsAVenir</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card carte-stat border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Demandes en attente</div>
+                <div class="valeur">@Model.NombreDemandesEnAttente</div>
+            </div>
+        </div>
+    </div>
+</div>
