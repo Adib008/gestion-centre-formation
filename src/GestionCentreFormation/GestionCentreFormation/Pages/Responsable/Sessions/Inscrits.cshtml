@@ -1,0 +1,59 @@
+@page "{id:int}"
+@model GestionCentreFormation.Pages.Responsable.Sessions.InscritsModel
+@{
+    ViewData["Title"] = "Inscrits de la session";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="./Index">Sessions</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Inscrits</li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h1 class="h4 mb-1">@Model.Session.Formation?.Intitule</h1>
+            <div class="text-muted">
+                Du @Model.Session.DateDebut.ToString("dd/MM/yyyy") au @Model.Session.DateFin.ToString("dd/MM/yyyy")
+                — @Model.Session.Formateur?.NomComplet
+            </div>
+        </div>
+        <div class="text-center">
+            <div class="display-6 fw-semibold">@Model.Inscriptions.Count / @Model.Session.NombreMaxParticipants</div>
+            <div class="small text-muted">inscrits / maximum</div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Inscriptions.Any())
+{
+    <div class="alert alert-info">Aucun candidat inscrit pour le moment.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Adresse électronique</th>
+                    <th>Date d'inscription</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var inscription in Model.Inscriptions)
+                {
+                    <tr>
+                        <td>@inscription.DemandeInscription?.Nom</td>
+                        <td>@inscription.DemandeInscription?.Prenom</td>
+                        <td>@inscription.DemandeInscription?.Email</td>
+                        <td>@inscription.DateInscription.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

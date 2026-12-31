@@ -1,0 +1,40 @@
+@page "{id:int}"
+@model GestionCentreFormation.Pages.Responsable.Demandes.RefuserModel
+@{
+    ViewData["Title"] = "Refuser une demande";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="./Index">Demandes</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Refuser</li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-3">Refuser la demande</h1>
+        <p class="mb-4">
+            <strong>@Model.Demande.Prenom @Model.Demande.Nom</strong> — @Model.Demande.Formation?.Intitule
+            <span class="text-muted">(envoyée le @Model.Demande.DateDemande.ToString("dd/MM/yyyy"))</span>
+        </p>
+
+        <form method="post">
+            <div class="mb-3">
+                <label asp-for="MotifRefus" class="form-label"></label>
+                <textarea asp-for="MotifRefus" class="form-control" rows="3"
+                          placeholder="ex : les prérequis de la formation ne sont pas remplis"></textarea>
+                <div class="form-text">Le candidat verra ce motif dans « Mes demandes ».</div>
+                <span asp-validation-for="MotifRefus" class="text-danger small"></span>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger"><i class="bi bi-x-lg me-1"></i>Confirmer le refus</button>
+                <a asp-page="./Index" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

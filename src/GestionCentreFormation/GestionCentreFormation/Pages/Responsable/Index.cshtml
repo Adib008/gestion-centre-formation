@@ -1,4 +1,4 @@
-@page
+﻿@page
 @model GestionCentreFormation.Pages.Responsable.IndexModel
 @{
     ViewData["Title"] = "Espace responsable";
@@ -30,6 +30,7 @@
             <div class="card-body">
                 <div class="text-muted small">Sessions à venir</div>
                 <div class="valeur">@Model.NombreSessionsAVenir</div>
+                <a asp-page="/Responsable/Sessions/Index" class="small">Voir les sessions</a>
             </div>
         </div>
     </div>
@@ -38,6 +39,7 @@
             <div class="card-body">
                 <div class="text-muted small">Demandes en attente</div>
                 <div class="valeur">@Model.NombreDemandesEnAttente</div>
+                <a asp-page="/Responsable/Demandes/Index" class="small">Traiter les demandes</a>
             </div>
         </div>
     </div>
