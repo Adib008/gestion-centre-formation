@@ -1,4 +1,4 @@
-@page "{id:int}"
+﻿@page "{id:int}"
 @model GestionCentreFormation.Pages.Catalogue.DetailsModel
 @{
     ViewData["Title"] = Model.Formation.Intitule;
@@ -32,11 +32,10 @@
 
                 @if (User.IsInRole(Roles.Candidat) || User.Identity?.IsAuthenticated != true)
                 {
-                    @* Le bouton sera activé au Sprint 2 avec la page de demande (US12) *@
-                    <button type="button" class="btn btn-primary w-100" disabled>
+                    @* Un visiteur non connecté est d'abord envoyé vers la page de connexion *@
+                    <a asp-page="/Candidat/Demandes/Create" asp-route-formationId="@Model.Formation.Id" class="btn btn-primary w-100">
                         <i class="bi bi-send me-1"></i>Demander une inscription
-                    </button>
-                    <div class="form-text text-center">Disponible au prochain sprint.</div>
+                    </a>
                 }
             </div>
         </div>

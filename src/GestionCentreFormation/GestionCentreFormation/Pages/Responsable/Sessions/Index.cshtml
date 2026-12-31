@@ -1,0 +1,88 @@
+@page
+@model GestionCentreFormation.Pages.Responsable.Sessions.IndexModel
+@{
+    ViewData["Title"] = "Sessions planifiées";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Sessions planifiées</h1>
+    <a asp-page="Create" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i>Planifier une session</a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm mb-3">
+    <div class="card-body d-flex flex-wrap gap-3 align-items-end">
+        <div>
+            <label asp-for="FormationId" class="form-label small mb-1">Formation</label>
+            <select asp-for="FormationId" asp-items="Model.Formations" class="form-select">
+                <option value="">Toutes les formations</option>
+            </select>
+        </div>
+        <div class="form-check mb-2">
+            <input asp-for="AfficherTerminees" class="form-check-input" />
+            <label asp-for="AfficherTerminees" class="form-check-label">Afficher les sessions terminées</label>
+        </div>
+        <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+    </div>
+</form>
+
+@if (!Model.Sessions.Any())
+{
+    <div class="alert alert-info">Aucune session ne correspond à ce filtre.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Formation</th>
+                        <th>Dates</th>
+                        <th>Formateur</th>
+                        <th class="text-center">Inscrits / maximum</th>
+                        <th class="text-center">Places restantes</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var session in Model.Sessions)
+                    {
+                        <tr>
+                            <td>
+                                <span class="badge text-bg-secondary me-1">@session.Formation?.Code</span>@session.Formation?.Intitule
+                            </td>
+                            <td>@session.DateDebut.ToString("dd/MM/yyyy") → @session.DateFin.ToString("dd/MM/yyyy")</td>
+                            <td>@session.Formateur?.NomComplet</td>
+                            <td class="text-center">@session.Inscriptions.Count / @session.NombreMaxParticipants</td>
+                            <td class="text-center">
+                                @if (session.EstComplete)
+                                {
+                                    <span class="badge text-bg-danger">Complète</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-success">@session.PlacesRestantes</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-page="Inscrits" asp-route-id="@session.Id" class="btn btn-sm btn-outline-secondary" title="Voir les inscrits">
+                                    <i class="bi bi-people"></i>
+                                </a>
+                                @if (!session.EstCommencee)
+                                {
+                                    <a asp-page="Edit" asp-route-id="@session.Id" class="btn btn-sm btn-outline-primary" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-light">Commencée</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
