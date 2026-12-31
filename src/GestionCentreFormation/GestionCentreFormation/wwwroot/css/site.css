@@ -1,5 +1,17 @@
+﻿:root {
+  --app-primaire: #1f3a68;
+  --app-accent: #17a2a2;
+  --app-fond: #f5f7fb;
+  --bs-primary: #1f3a68;
+  --bs-primary-rgb: 31, 58, 104;
+  --bs-link-color: #1f3a68;
+  --bs-link-hover-color: #17a2a2;
+}
+
 html {
   font-size: 14px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -8,24 +20,71 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
-  margin-bottom: 60px;
+  margin-bottom: 70px;
+  background-color: var(--app-fond);
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Barre de navigation */
+.app-navbar {
+  background: linear-gradient(90deg, var(--app-primaire), #2b5292);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* Boutons principaux aux couleurs de l'application */
+.btn-primary {
+  --bs-btn-bg: var(--app-primaire);
+  --bs-btn-border-color: var(--app-primaire);
+  --bs-btn-hover-bg: #172d52;
+  --bs-btn-hover-border-color: #172d52;
+  --bs-btn-active-bg: #172d52;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus, .form-select:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(23, 162, 162, 0.5);
+}
+
+/* Page d'accueil */
+.hero {
+  background: linear-gradient(135deg, var(--app-primaire), var(--app-accent));
+}
+
+.hero-icon {
+  font-size: 9rem;
+  opacity: 0.35;
+}
+
+/* Cartes et tableaux */
+.card {
+  border-radius: 0.75rem;
+}
+
+.table thead th {
+  background-color: #e9eef7;
+  color: var(--app-primaire);
+  font-weight: 600;
+}
+
+.carte-formation {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.carte-formation:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1rem rgba(31, 58, 104, 0.15) !important;
+}
+
+.carte-stat .valeur {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--app-primaire);
+}
+
+/* Pied de page */
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  line-height: 60px;
+  background-color: white;
 }

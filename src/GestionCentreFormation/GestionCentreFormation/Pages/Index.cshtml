@@ -1,10 +1,57 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Accueil";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero rounded-4 p-5 mb-5 text-white">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-5 fw-bold">Développez vos compétences en informatique</h1>
+            <p class="lead mb-4">
+                Découvrez nos formations pour étudiants, professionnels et personnes en reconversion,
+                puis suivez votre inscription en ligne.
+            </p>
+            <a asp-page="/Catalogue/Index" class="btn btn-light btn-lg me-2">
+                <i class="bi bi-journal-bookmark me-1"></i>Voir le catalogue
+            </a>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-page="/Compte/CreerCompte" class="btn btn-outline-light btn-lg">Créer un compte</a>
+            }
+        </div>
+        <div class="col-lg-4 d-none d-lg-block text-center">
+            <i class="bi bi-mortarboard hero-icon"></i>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-person-badge fs-2 text-primary"></i>
+                <h2 class="h5 mt-2">Candidat</h2>
+                <p class="text-muted mb-0">Consultez les formations, envoyez une demande d'inscription et suivez son état.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-clipboard-check fs-2 text-primary"></i>
+                <h2 class="h5 mt-2">Responsable du centre</h2>
+                <p class="text-muted mb-0">Gérez le catalogue, planifiez les sessions et traitez les demandes.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-easel fs-2 text-primary"></i>
+                <h2 class="h5 mt-2">Formateur</h2>
+                <p class="text-muted mb-0">Retrouvez vos sessions et la liste de vos participants.</p>
+            </div>
+        </div>
+    </div>
+</section>
